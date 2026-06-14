@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { analyzePdfText } from "@/lib/factcheck";
+import DOMMatrix from "@thednp/dommatrix";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const runtime = "nodejs";
+
+if (!globalThis.DOMMatrix) {
+  globalThis.DOMMatrix = DOMMatrix as unknown as typeof globalThis.DOMMatrix;
+}
 
 function getPdfParseWorkerUrl() {
   return pathToFileURL(
@@ -28,7 +33,7 @@ export async function POST(request: Request) {
 
     const pdfBuffer = Buffer.from(await file.arrayBuffer());
     const { PDFParse } = await import("pdf-parse");
-  PDFParse.setWorker(getPdfParseWorkerUrl());
+    PDFParse.setWorker(getPdfParseWorkerUrl());
     const parser = new PDFParse({ data: pdfBuffer });
     const pdfResult = await parser.getText();
     await parser.destroy();
